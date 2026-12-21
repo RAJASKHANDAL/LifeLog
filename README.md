@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LIFELOG
 
-## Getting Started
+**Your Time. Your Goals. Your Progress.**
 
-First, run the development server:
+A personal life-tracking and analytics web app built from the LIFELOG PRD. You write your own goals, record your full 24 hours, and get daily, weekly, monthly and yearly reports built from what you actually did.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run db:migrate           # creates or updates the database tables
+npm run dev                  # http://localhost:3000
+npm run build && npm start   # production
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+It needs a `.env.local` file (never commit it):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Where it comes from |
+| --- | --- |
+| `DATABASE_URL` | Neon: Connect, pooled connection string |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Google Cloud Console: Google Auth Platform, Clients |
+| `AUTH_SECRET` | any long random string, e.g. `npx auth secret` |
+| `AUTH_TRUST_HOST=true` | only for `npm start` on your own computer |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Google only accepts sign-in from addresses listed on the client. For local use that is `http://localhost:3000/api/auth/callback/google`; add the same path on your real domain when you deploy.
 
-## Learn More
+## What's inside
 
-To learn more about Next.js, take a look at the following resources:
+| Area | Route |
+| --- | --- |
+| Landing page (GSAP: SplitText, ScrollTrigger pin and scrub, counters) | `/` |
+| Sign in with Google | `/start` |
+| Dashboard | `/dashboard` |
+| 24-hour tracker | `/dashboard/tracker?date=yyyy-MM-dd` |
+| Activity history | `/dashboard/activities` |
+| Goals, goal detail, goal analytics | `/dashboard/goals`, `/dashboard/goals/[id]`, `/dashboard/goals/analytics` |
+| Daily, weekly, monthly and yearly reports | `/dashboard/reports/*` |
+| LIFELOG Wrapped | `/dashboard/wrapped` |
+| Settings (preferences, export and import, example data) | `/dashboard/settings` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Stack:** Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, GSAP, Zustand, Prisma 7 + Neon Postgres, Auth.js, Recharts, date-fns, Lucide.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Key files
 
-## Deploy on Vercel
+- `src/lib/analytics.ts`: the single analytics engine. Activities are split into local days once, handling midnight crossings, and every report aggregates from that index. Reports are always derived, so editing history recalculates everything.
+- `src/components/tracker/`: the 24-hour timeline and the add/edit popup. The popup has *start & end* and *start & duration* modes, overlap detection, and midnight crossing.
+- `src/store/lifelog.ts`: the browser's working copy. Changes show at once, are saved by a server action, and are undone with a message if saving fails.
+- `src/server/actions.ts`: every write. Each action reads the user from the session, validates its input, and only touches that user's rows.
+- `src/server/auth.ts`, `src/server/data.ts`, `prisma/schema.prisma`: sign-in, loading a user's log, and the tables.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Data & privacy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Each account's records are stored in Neon Postgres and are only readable by that account. **Settings → Export JSON** downloads a copy.
+
+Records saved in the browser by the earlier version (`localStorage`) are offered for import on the dashboard after signing in. The local copy is removed only once the import succeeds.
+
+## Product rules the code enforces
+
+- No predefined goals, activities or categories. Every name is written by the user.
+- Untracked time is shown as *untracked*, never as wasted. For today, only the hours that have already passed count as untracked.
+- Tracking completion and goal progress are separate metrics. A goal is never auto-completed: progress and completion are set by the user.
+- Calendar colours describe how complete the record is, not how good the day was.

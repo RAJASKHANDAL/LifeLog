@@ -1,0 +1,82 @@
+// LIFELOG database (PRD §13). Every record belongs to one user and is removed with them.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum GoalStatus {
+  active
+  paused
+  completed
+  abandoned
+}
+
+model User {
+  id          String           @id @default(uuid())
+  /// Google's permanent account id. The email can change; this can't.
+  googleId    String           @unique
+  email       String
+  name        String
+  createdAt   DateTime         @default(now())
+  goals       Goal[]
+  activities  Activity[]
+  preferences UserPreferences?
+}
+
+model UserPreferences {
+  userId       String @id
+  weekStartsOn Int    @default(1)
+  timeFormat   String @default("24h")
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// What the user actually did. No category field: the title is the user's own words.
+model Activity {
+  id        String   @id
+  userId    String
+  title     String
+  start     DateTime @db.Timestamptz(3)
+  end       DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, start])
+}
+
+model Goal {
+  id            String          @id
+  userId        String
+  title         String
+  description   String          @default("")
+  startDate     DateTime        @db.Date
+  endDate       DateTime        @db.Date
+  durationLabel String          @default("")
+  status        GoalStatus      @default(active)
+  progress      Int             @default(0)
+  /// Optional activity names that count towards this goal.
+  linkedNames   String[]
+  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+  completedAt   DateTime?       @db.Timestamptz(3)
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  milestones    GoalMilestone[]
+
+  @@index([userId])
+}
+
+model GoalMilestone {
+  id          String    @id
+  goalId      String
+  title       String
+  position    Int       @default(autoincrement())
+  completed   Boolean   @default(false)
+  completedAt DateTime? @db.Timestamptz(3)
+  goal        Goal      @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@index([goalId])
+}
