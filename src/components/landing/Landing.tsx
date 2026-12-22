@@ -61,8 +61,9 @@ export function Landing() {
           onUpdate: (self) => {
             const v = self.getVelocity() / 300;
             marquee.timeScale(1 + Math.min(6, Math.abs(v)));
-            gsap.to("[data-marquee-track]", { skewX: gsap.utils.clamp(-8, 8, -v), duration: 0.4, overwrite: true });
-            gsap.to(marquee, { timeScale: 1, duration: 1.2, delay: 0.1, overwrite: true });
+            // "auto" replaces only the earlier skew tween; `true` would also kill the scrolling tween above
+            gsap.to("[data-marquee-track]", { skewX: gsap.utils.clamp(-8, 8, -v), duration: 0.4, overwrite: "auto" });
+            gsap.to(marquee, { timeScale: 1, duration: 1.2, delay: 0.1, overwrite: "auto" });
           },
         });
 
@@ -248,9 +249,9 @@ export function Landing() {
             {[0, 1].map((k) => (
               <div key={k} className="flex shrink-0 items-center" aria-hidden={k === 1}>
                 {GOAL_EXAMPLES.map((g) => (
-                  <span key={g} className="serif flex items-center whitespace-nowrap px-6 text-3xl italic text-paper/85 md:text-5xl">
+                  <span key={g} className="serif flex items-center whitespace-nowrap px-5 text-2xl italic text-paper/85 md:text-4xl">
                     {g}
-                    <span className="ml-12 text-base not-italic text-ember md:text-lg">✦</span>
+                    <span className="ml-10 text-sm not-italic text-ember md:text-base">✦</span>
                   </span>
                 ))}
               </div>
