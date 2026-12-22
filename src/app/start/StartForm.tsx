@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ArrowRight, Lock } from "lucide-react";
@@ -72,6 +73,11 @@ export function StartForm({ name, failed }: { name: string | null; failed: boole
               <p data-in className="flex items-start gap-2 text-[12px] leading-relaxed text-faint">
                 <Lock size={13} className="mt-0.5 shrink-0" />
                 No predefined goals, no categories, no prefilled routines. Your records are private to your account.
+              </p>
+              <p data-in className="text-[12px] text-faint">
+                By continuing you agree to the{" "}
+                <Link href="/terms" className="underline hover:text-paper">terms</Link> and{" "}
+                <Link href="/privacy" className="underline hover:text-paper">privacy policy</Link>.
               </p>
             </form>
           )}

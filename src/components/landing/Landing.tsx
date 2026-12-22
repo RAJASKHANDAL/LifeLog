@@ -527,7 +527,11 @@ export function Landing() {
         <footer className="mx-auto mt-24 flex max-w-[1400px] flex-col gap-6 border-t border-line pt-8 text-[13px] text-faint md:flex-row md:items-center md:justify-between">
           <Logo />
           <span>Your Time. Your Goals. Your Progress.</span>
-          <span>Private by design · your records are yours alone</span>
+          <span className="flex gap-5">
+            <Link href="/privacy" className="hover:text-paper">Privacy</Link>
+            <Link href="/terms" className="hover:text-paper">Terms</Link>
+            <span>Private by design · your records are yours alone</span>
+          </span>
         </footer>
       </section>
     </div>
