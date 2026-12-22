@@ -61,11 +61,6 @@ export default function Privacy() {
       </section>
 
       <section>
-        <h2>Children</h2>
-        <p>LIFELOG is not meant for children under 13, and we do not knowingly store their data.</p>
-      </section>
-
-      <section>
         <h2>Changes</h2>
         <p>If this policy changes, the new version will be posted on this page with a new date.</p>
       </section>
