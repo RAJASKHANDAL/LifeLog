@@ -18,8 +18,9 @@ export default function Terms() {
       <section>
         <h2>Your account</h2>
         <p>
-          You sign in with your Google account and are responsible for keeping it secure. Please use LIFELOG only for your own
-          personal records and don&apos;t try to access other people&apos;s data or disrupt the service.
+          You sign in with your Google account and are responsible for keeping it secure. LIFELOG is meant for personal use.
+          Attempts to access other accounts or to disrupt the service aren&apos;t allowed and may lead to the account being
+          suspended.
         </p>
       </section>
 
